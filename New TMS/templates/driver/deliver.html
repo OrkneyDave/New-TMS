@@ -1,0 +1,98 @@
+{% extends 'driver/base.html' %}
+{% block title %}Confirm Delivery — Sinclair Haulage{% endblock %}
+{% block extra_head %}
+<style>
+  #gps-status { font-size: 0.85rem; }
+</style>
+{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-3" style="color:#0d3b66;">
+  <a href="{{ url_for('driver.loads') }}" class="text-muted me-2"><i class="bi bi-arrow-left"></i></a>
+  Confirm Delivery
+</h4>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <div class="fw-bold fs-5 mb-1">{{ stage.consignment.reference }}</div>
+    <div class="text-muted small mb-2">{{ stage.consignment.customer.name }}</div>
+    <div class="small">
+      <span class="text-muted">To:</span> <strong>{{ stage.destination or 'See delivery address' }}</strong>
+    </div>
+    {% if stage.consignment.destination_address %}
+    <div class="small text-muted mt-1">{{ stage.consignment.destination_address }}</div>
+    {% endif %}
+    {% if stage.consignment.special_instructions %}
+    <div class="alert alert-warning py-2 mt-2 mb-0 small">
+      <i class="bi bi-exclamation-triangle me-1"></i>{{ stage.consignment.special_instructions }}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <form method="post" id="deliverForm">
+      <input type="hidden" name="lat" id="lat">
+      <input type="hidden" name="lon" id="lon">
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Delivery Notes</label>
+        <textarea name="notes" class="form-control" rows="3"
+                  placeholder="e.g. Left with reception, signed by J. Smith…"></textarea>
+      </div>
+
+      <div class="mb-3 p-3 border rounded bg-light">
+        <div class="d-flex align-items-center justify-content-between">
+          <span class="fw-semibold small">GPS Location</span>
+          <button type="button" class="btn btn-sm btn-outline-secondary" onclick="getLocation()">
+            <i class="bi bi-geo-alt me-1"></i>Get GPS
+          </button>
+        </div>
+        <div id="gps-status" class="text-muted mt-2">Press "Get GPS" to capture your location.</div>
+      </div>
+
+      <button type="submit" class="btn btn-success btn-xl w-100" id="submitBtn">
+        <i class="bi bi-check-circle me-2"></i>Confirm Delivery
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function getLocation() {
+  const statusEl = document.getElementById('gps-status');
+  statusEl.textContent = 'Getting location…';
+
+  if (!navigator.geolocation) {
+    statusEl.textContent = 'GPS not available on this device.';
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    function(pos) {
+      document.getElementById('lat').value = pos.coords.latitude.toFixed(6);
+      document.getElementById('lon').value = pos.coords.longitude.toFixed(6);
+      statusEl.innerHTML =
+        '<i class="bi bi-check-circle text-success me-1"></i>' +
+        'Location captured: ' +
+        pos.coords.latitude.toFixed(5) + ', ' +
+        pos.coords.longitude.toFixed(5) +
+        ' (±' + Math.round(pos.coords.accuracy) + 'm)';
+    },
+    function(err) {
+      statusEl.textContent = 'Could not get location: ' + err.message;
+    },
+    { enableHighAccuracy: true, timeout: 15000 }
+  );
+}
+
+// Auto-get GPS on page load
+window.addEventListener('load', function() {
+  if (navigator.geolocation) {
+    getLocation();
+  }
+});
+</script>
+{% endblock %}

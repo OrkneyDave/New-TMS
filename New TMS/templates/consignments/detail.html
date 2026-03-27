@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+{% block title %}{{ c.reference }} — Sinclair Haulage TMS{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+  <div>
+    <h2>{{ c.reference }}
+      <span class="status-pill badge bg-{{ c.status_colour }} ms-2">{{ c.status_display }}</span>
+      {% if c.special_instructions %}
+        <span class="badge bg-warning text-dark ms-1"><i class="bi bi-exclamation-triangle"></i> Special</span>
+      {% endif %}
+    </h2>
+    <div class="text-muted small">{{ c.customer.name }} · Created {{ c.created_at.strftime('%d %b %Y %H:%M') }}</div>
+  </div>
+  <div>
+    <a href="{{ url_for('consignments.edit', id=c.id) }}" class="btn btn-sm btn-outline-secondary me-1">
+      <i class="bi bi-pencil"></i> Edit
+    </a>
+    <form method="post" action="{{ url_for('consignments.delete', id=c.id) }}" class="d-inline"
+          onsubmit="return confirm('Delete this consignment?')">
+      <button type="submit" class="btn btn-sm btn-outline-danger">
+        <i class="bi bi-trash"></i>
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <!-- Consignment details -->
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header bg-white fw-semibold">Consignment Details</div>
+      <div class="card-body">
+        <dl class="row mb-0" style="font-size:0.88rem;">
+          <dt class="col-5 text-muted">Customer</dt>
+          <dd class="col-7">{{ c.customer.name }}</dd>
+          <dt class="col-5 text-muted">Description</dt>
+          <dd class="col-7">{{ c.description or '—' }}</dd>
+          <dt class="col-5 text-muted">Weight</dt>
+          <dd class="col-7">{{ ('%.1f kg' % c.weight_kg) if c.weight_kg else '—' }}</dd>
+          <dt class="col-5 text-muted">Pallets/Units</dt>
+          <dd class="col-7">{{ c.pallets or '—' }}</dd>
+          <dt class="col-5 text-muted">Origin</dt>
+          <dd class="col-7">{{ c.origin_address or '—' }}</dd>
+          <dt class="col-5 text-muted">Destination</dt>
+          <dd class="col-7">{{ c.destination_address or '—' }}</dd>
+          <dt class="col-5 text-muted">Island</dt>
+          <dd class="col-7">{{ c.destination_island.name if c.destination_island else '—' }}</dd>
+          <dt class="col-5 text-muted">Price</dt>
+          <dd class="col-7">{{ ('£%.2f' % c.price) if c.price else '—' }}</dd>
+          <dt class="col-5 text-muted">Invoiced</dt>
+          <dd class="col-7">
+            {% if c.status == 'delivered' %}
+              {% if c.invoiced %}<span class="badge bg-success">Yes — {{ c.invoice_ref or '' }}</span>
+              {% else %}<span class="badge bg-danger">Not yet</span>{% endif %}
+            {% else %}—{% endif %}
+          </dd>
+          <dt class="col-5 text-muted">Source</dt>
+          <dd class="col-7 text-capitalize">{{ c.source }}</dd>
+        </dl>
+        {% if c.special_instructions %}
+        <div class="alert alert-warning py-2 mt-3 mb-0">
+          <strong>Special instructions:</strong> {{ c.special_instructions }}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage summary -->
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+        Journey Stages
+        <span class="badge bg-secondary">{{ c.stages|length }} stage(s)</span>
+      </div>
+      <div class="card-body p-0">
+        {% if c.stages %}
+        <div class="list-group list-group-flush">
+          {% for stage in c.stages %}
+          <div class="list-group-item py-2">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <span class="badge bg-{{ 'primary' if stage.stage_type == 'ferry' else 'secondary' }} me-1">
+                  {{ 'Ferry' if stage.stage_type == 'ferry' else 'Road' }}
+                </span>
+                <strong>Stage {{ stage.sequence }}</strong>
+                <span class="text-muted small ms-1">{{ stage.origin or '' }} → {{ stage.destination or '' }}</span>
+              </div>
+              <span class="status-pill badge bg-{{ stage.status_colour }}">{{ stage.status_display }}</span>
+            </div>
+            <div class="text-muted small mt-1">{{ stage.resource_summary }}</div>
+            {% if stage.delivered_at %}
+            <div class="text-success small mt-1">
+              <i class="bi bi-check-circle"></i>
+              Delivered {{ stage.delivered_at.strftime('%d %b %Y %H:%M') }}
+              {% if stage.delivered_lat %}
+                · <a href="https://maps.google.com/?q={{ stage.delivered_lat }},{{ stage.delivered_lon }}" target="_blank" class="text-success">GPS</a>
+              {% endif %}
+            </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+          <p class="text-muted p-3 mb-0">No stages added yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add / manage stages -->
+<div class="card mb-4">
+  <div class="card-header bg-white fw-semibold">Manage Journey Stages</div>
+  <div class="card-body">
+
+    <!-- Add new stage -->
+    <form method="post" action="{{ url_for('consignments.add_stage', id=c.id) }}" class="row g-2 align-items-end mb-4 pb-4 border-bottom">
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Type</label>
+        <select name="stage_type" class="form-select form-select-sm">
+          {% for val, label in STAGE_TYPES %}
+            <option value="{{ val }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Origin</label>
+        <input type="text" name="origin" class="form-control form-control-sm" placeholder="e.g. Kirkwall depot">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Destination</label>
+        <input type="text" name="destination" class="form-control form-control-sm" placeholder="e.g. Loth Ferry Terminal">
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-sm btn-primary w-100">
+          <i class="bi bi-plus"></i> Add Stage
+        </button>
+      </div>
+    </form>
+
+    <!-- Allocate resources to each stage -->
+    {% for stage in c.stages %}
+    <div class="p-3 mb-3 border rounded bg-light">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <strong>
+          Stage {{ stage.sequence }} —
+          {{ 'Ferry' if stage.stage_type == 'ferry' else 'Road' }}
+          <span class="text-muted fw-normal">{{ stage.origin or '' }} → {{ stage.destination or '' }}</span>
+        </strong>
+        <div>
+          <span class="status-pill badge bg-{{ stage.status_colour }} me-2">{{ stage.status_display }}</span>
+          <form method="post" action="{{ url_for('consignments.delete_stage', id=c.id, stage_id=stage.id) }}"
+                class="d-inline" onsubmit="return confirm('Remove this stage?')">
+            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-1">
+              <i class="bi bi-trash"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <form method="post" action="{{ url_for('consignments.allocate_stage', id=c.id, stage_id=stage.id) }}"
+            class="row g-2 align-items-end">
+        <input type="hidden" name="origin" value="{{ stage.origin or '' }}">
+        <input type="hidden" name="destination" value="{{ stage.destination or '' }}">
+
+        {% if stage.stage_type == 'road' %}
+          <div class="col-md-4">
+            <label class="form-label small">Driver</label>
+            <select name="driver_id" class="form-select form-select-sm">
+              <option value="">— Unallocated —</option>
+              {% for d in drivers %}
+                <option value="{{ d.id }}" {% if stage.driver_id == d.id %}selected{% endif %}>
+                  {{ d.name }}{% if d.island %} ({{ d.island.name }}){% endif %}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small">Vehicle</label>
+            <select name="vehicle_id" class="form-select form-select-sm">
+              <option value="">— Unallocated —</option>
+              {% for v in vehicles %}
+                <option value="{{ v.id }}" {% if stage.vehicle_id == v.id %}selected{% endif %}>
+                  {{ v.registration }} ({{ v.type_display }}){% if v.island %} · {{ v.island.name }}{% endif %}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+        {% else %}
+          <div class="col-md-4">
+            <label class="form-label small">Trailer</label>
+            <select name="trailer_id" class="form-select form-select-sm">
+              <option value="">— None —</option>
+              {% for t in trailers %}
+                <option value="{{ t.id }}" {% if stage.trailer_id == t.id %}selected{% endif %}>
+                  {{ t.number }}{% if t.description %} — {{ t.description }}{% endif %}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small">Ferry Sailing</label>
+            <select name="ferry_sailing_id" class="form-select form-select-sm">
+              <option value="">— Not booked —</option>
+              {% for sail in sailings %}
+                <option value="{{ sail.id }}" {% if stage.ferry_sailing_id == sail.id %}selected{% endif %}>
+                  {{ sail.route.name }} · {{ sail.departure_dt.strftime('%d %b %H:%M') }} · {{ sail.vessel }}
+                  ({{ sail.available_units }} unit{% if sail.available_units != 1 %}s{% endif %} avail.)
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endif %}
+
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-sm btn-outline-primary w-100">Save</button>
+        </div>
+      </form>
+    </div>
+    {% endfor %}
+
+    {% if not c.stages %}
+      <p class="text-muted">Add at least one stage above to plan the journey.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

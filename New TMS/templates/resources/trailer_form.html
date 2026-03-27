@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if trailer else 'New' }} Trailer — Sinclair Haulage TMS{% endblock %}
+{% block content %}
+<div class="page-header"><h2>{{ 'Edit Trailer' if trailer else 'Add Trailer' }}</h2></div>
+<div class="card" style="max-width:480px;">
+  <div class="card-body">
+    <form method="post">
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Trailer Number <span class="text-danger">*</span></label>
+        <input type="text" name="number" class="form-control" required
+               value="{{ trailer.number if trailer else '' }}" placeholder="e.g. T01">
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Description</label>
+        <input type="text" name="description" class="form-control"
+               value="{{ trailer.description or '' }}" placeholder="e.g. 13.6m curtainsider">
+      </div>
+      {% if trailer %}
+      <div class="mb-3 form-check">
+        <input type="checkbox" name="active" class="form-check-input" id="active"
+               {% if trailer.active %}checked{% endif %}>
+        <label class="form-check-label" for="active">Active</label>
+      </div>
+      {% endif %}
+      <button type="submit" class="btn btn-primary">{{ 'Save' if trailer else 'Add Trailer' }}</button>
+      <a href="{{ url_for('resources.trailers') }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

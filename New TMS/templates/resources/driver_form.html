@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if driver else 'New' }} Driver — Sinclair Haulage TMS{% endblock %}
+{% block content %}
+<div class="page-header"><h2>{{ 'Edit Driver' if driver else 'Add Driver' }}</h2></div>
+<div class="card" style="max-width:480px;">
+  <div class="card-body">
+    <form method="post">
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+        <input type="text" name="name" class="form-control" required value="{{ driver.name if driver else '' }}">
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Phone</label>
+        <input type="text" name="phone" class="form-control" value="{{ driver.phone or '' }}">
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Home Island</label>
+        <select name="island_id" class="form-select">
+          <option value="">— Not set —</option>
+          {% for isle in islands %}
+            <option value="{{ isle.id }}" {% if driver and driver.island_id == isle.id %}selected{% endif %}>
+              {{ isle.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Driver App PIN <span class="text-muted fw-normal">(4–6 digits)</span></label>
+        <input type="text" name="pin" class="form-control" maxlength="6" pattern="\d{4,6}"
+               placeholder="Leave blank for no PIN"
+               value="{{ driver.pin or '' if driver else '' }}">
+        <div class="form-text">Drivers enter this PIN to access the driver app.</div>
+      </div>
+      {% if driver %}
+      <div class="mb-3 form-check">
+        <input type="checkbox" name="active" class="form-check-input" id="active"
+               {% if driver.active %}checked{% endif %}>
+        <label class="form-check-label" for="active">Active</label>
+      </div>
+      {% endif %}
+      <button type="submit" class="btn btn-primary">{{ 'Save' if driver else 'Add Driver' }}</button>
+      <a href="{{ url_for('resources.drivers') }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if vehicle else 'New' }} Vehicle — Sinclair Haulage TMS{% endblock %}
+{% block content %}
+<div class="page-header"><h2>{{ 'Edit Vehicle' if vehicle else 'Add Vehicle' }}</h2></div>
+<div class="card" style="max-width:480px;">
+  <div class="card-body">
+    <form method="post">
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Registration <span class="text-danger">*</span></label>
+        <input type="text" name="registration" class="form-control" required
+               value="{{ vehicle.registration if vehicle else '' }}" style="text-transform:uppercase;">
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Type</label>
+        <select name="vehicle_type" class="form-select">
+          <option value="rigid" {% if vehicle and vehicle.vehicle_type == 'rigid' %}selected{% endif %}>Rigid</option>
+          <option value="artic" {% if vehicle and vehicle.vehicle_type == 'artic' %}selected{% endif %}>Artic Tractor Unit</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Description</label>
+        <input type="text" name="description" class="form-control"
+               value="{{ vehicle.description or '' }}" placeholder="e.g. 18t rigid curtainsider">
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Based on Island</label>
+        <select name="island_id" class="form-select">
+          <option value="">— Not set —</option>
+          {% for isle in islands %}
+            <option value="{{ isle.id }}" {% if vehicle and vehicle.island_id == isle.id %}selected{% endif %}>
+              {{ isle.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      {% if vehicle %}
+      <div class="mb-3 form-check">
+        <input type="checkbox" name="active" class="form-check-input" id="active"
+               {% if vehicle.active %}checked{% endif %}>
+        <label class="form-check-label" for="active">Active</label>
+      </div>
+      {% endif %}
+      <button type="submit" class="btn btn-primary">{{ 'Save' if vehicle else 'Add Vehicle' }}</button>
+      <a href="{{ url_for('resources.vehicles') }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

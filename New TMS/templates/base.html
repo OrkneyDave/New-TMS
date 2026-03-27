@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sinclair Haulage TMS{% endblock %}</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --sh-blue: #0d3b66;
+      --sh-accent: #f4a127;
+    }
+    body { background: #f5f7fa; font-size: 0.92rem; }
+    .navbar { background: var(--sh-blue) !important; }
+    .navbar-brand { color: var(--sh-accent) !important; font-weight: 700; letter-spacing: 0.03em; }
+    .navbar-nav .nav-link { color: rgba(255,255,255,0.85) !important; }
+    .navbar-nav .nav-link:hover,
+    .navbar-nav .nav-link.active { color: var(--sh-accent) !important; }
+    .sidebar { background: #fff; border-right: 1px solid #e2e8f0; min-height: calc(100vh - 56px); }
+    .sidebar .nav-link { color: #374151; border-radius: 6px; padding: 0.45rem 0.9rem; }
+    .sidebar .nav-link:hover { background: #f0f4ff; color: var(--sh-blue); }
+    .sidebar .nav-link.active { background: var(--sh-blue); color: #fff !important; }
+    .sidebar .nav-link i { width: 1.2rem; }
+    .card { border: none; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .stat-card .display-6 { font-weight: 700; }
+    .badge-pill { border-radius: 20px; }
+    .table th { font-weight: 600; color: #374151; border-top: none; white-space: nowrap; }
+    .status-pill { font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+    a { text-decoration: none; }
+    .page-header { padding: 1.25rem 0 0.75rem; }
+    .page-header h2 { font-size: 1.35rem; font-weight: 700; color: var(--sh-blue); margin: 0; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="{{ url_for('main.dashboard') }}">
+      <i class="bi bi-truck me-1"></i> Sinclair Haulage
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('driver.index') }}">
+            <i class="bi bi-person-badge me-1"></i>Driver App
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container-fluid">
+  <div class="row">
+    <!-- Sidebar -->
+    <nav class="col-md-2 sidebar py-3 d-none d-md-block">
+      <ul class="nav flex-column gap-1">
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}"
+             href="{{ url_for('main.dashboard') }}">
+            <i class="bi bi-speedometer2"></i> Dashboard
+          </a>
+        </li>
+        <li class="mt-2 mb-1 px-3 text-muted" style="font-size:0.72rem;font-weight:700;letter-spacing:.07em">OPERATIONS</li>
+        <li class="nav-item">
+          <a class="nav-link {% if 'consignments' in request.endpoint %}active{% endif %}"
+             href="{{ url_for('consignments.index') }}">
+            <i class="bi bi-box-seam"></i> Consignments
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if 'ferries' in request.endpoint %}active{% endif %}"
+             href="{{ url_for('ferries.index') }}">
+            <i class="bi bi-water"></i> Ferry Sailings
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if 'imports' in request.endpoint %}active{% endif %}"
+             href="{{ url_for('imports.index') }}">
+            <i class="bi bi-upload"></i> Import
+          </a>
+        </li>
+        <li class="mt-2 mb-1 px-3 text-muted" style="font-size:0.72rem;font-weight:700;letter-spacing:.07em">RESOURCES</li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'resources.drivers' %}active{% endif %}"
+             href="{{ url_for('resources.drivers') }}">
+            <i class="bi bi-people"></i> Drivers
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'resources.vehicles' %}active{% endif %}"
+             href="{{ url_for('resources.vehicles') }}">
+            <i class="bi bi-truck-front"></i> Vehicles
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'resources.trailers' %}active{% endif %}"
+             href="{{ url_for('resources.trailers') }}">
+            <i class="bi bi-list-columns-reverse"></i> Trailers
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if 'customers' in request.endpoint %}active{% endif %}"
+             href="{{ url_for('customers.index') }}">
+            <i class="bi bi-building"></i> Customers
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Main content -->
+    <main class="col-md-10 py-3 px-4">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for cat, msg in messages %}
+            <div class="alert alert-{{ cat }} alert-dismissible fade show py-2" role="alert">
+              {{ msg }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

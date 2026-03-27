@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Customers — Sinclair Haulage TMS{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+  <h2><i class="bi bi-building me-2"></i>Customers</h2>
+  <a href="{{ url_for('customers.new') }}" class="btn btn-sm btn-primary">
+    <i class="bi bi-plus me-1"></i>New Customer
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover table-sm mb-0">
+      <thead class="table-light">
+        <tr><th>Name</th><th>Contact</th><th>Email</th><th>Phone</th><th>QB ID</th><th>Active</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for c in customers %}
+        <tr>
+          <td class="fw-semibold">{{ c.name }}</td>
+          <td>{{ c.contact_name or '—' }}</td>
+          <td>{{ c.email or '—' }}</td>
+          <td>{{ c.phone or '—' }}</td>
+          <td class="text-muted">{{ c.quickbooks_id or '—' }}</td>
+          <td>
+            {% if c.active %}<span class="badge bg-success">Active</span>
+            {% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('customers.edit', id=c.id) }}" class="text-muted small">Edit</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No customers yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

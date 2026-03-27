@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if consignment else 'New' }} Consignment — Sinclair Haulage TMS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2>{{ 'Edit Consignment' if consignment else 'New Consignment' }}</h2>
+</div>
+
+<div class="card" style="max-width: 760px;">
+  <div class="card-body">
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+      <div class="row g-3">
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Reference</label>
+          <input type="text" name="reference" class="form-control"
+                 value="{{ consignment.reference if consignment else next_ref }}"
+                 {% if consignment %}readonly{% endif %}>
+          {% if not consignment %}<div class="form-text">Auto-generated if left blank.</div>{% endif %}
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Customer <span class="text-danger">*</span></label>
+          <select name="customer_id" class="form-select" required>
+            <option value="">— Select customer —</option>
+            {% for cust in customers %}
+              <option value="{{ cust.id }}"
+                {% if consignment and consignment.customer_id == cust.id %}selected{% endif %}>
+                {{ cust.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label fw-semibold">Goods Description</label>
+          <textarea name="description" class="form-control" rows="2">{{ consignment.description or '' }}</textarea>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Weight (kg)</label>
+          <input type="number" step="0.1" name="weight_kg" class="form-control"
+                 value="{{ consignment.weight_kg or '' }}">
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Pallets / Units</label>
+          <input type="number" name="pallets" class="form-control"
+                 value="{{ consignment.pallets or '' }}">
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Price (£ ex VAT)</label>
+          <div class="input-group">
+            <span class="input-group-text">£</span>
+            <input type="number" step="0.01" name="price" class="form-control"
+                   value="{{ '%.2f' % consignment.price if consignment and consignment.price else '' }}">
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Origin / Collection Address</label>
+          <textarea name="origin_address" class="form-control" rows="2">{{ consignment.origin_address or '' }}</textarea>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Destination Address</label>
+          <textarea name="destination_address" class="form-control" rows="2">{{ consignment.destination_address or '' }}</textarea>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Destination Island</label>
+          <select name="destination_island_id" class="form-select">
+            <option value="">— Select island —</option>
+            {% for isle in islands %}
+              <option value="{{ isle.id }}"
+                {% if consignment and consignment.destination_island_id == isle.id %}selected{% endif %}>
+                {{ isle.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label fw-semibold">Special Instructions</label>
+          <textarea name="special_instructions" class="form-control" rows="2">{{ consignment.special_instructions or '' }}</textarea>
+        </div>
+
+        <div class="col-12 pt-2">
+          <button type="submit" class="btn btn-primary">
+            {{ 'Save Changes' if consignment else 'Create Consignment' }}
+          </button>
+          <a href="{{ url_for('consignments.detail', id=consignment.id) if consignment else url_for('consignments.index') }}"
+             class="btn btn-outline-secondary ms-2">Cancel</a>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Drivers — Sinclair Haulage TMS{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+  <h2><i class="bi bi-people me-2"></i>Drivers</h2>
+  <a href="{{ url_for('resources.new_driver') }}" class="btn btn-sm btn-primary">
+    <i class="bi bi-plus me-1"></i>Add Driver
+  </a>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover table-sm mb-0">
+      <thead class="table-light">
+        <tr><th>Name</th><th>Island</th><th>Phone</th><th>PIN Set</th><th>Active</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for d in drivers %}
+        <tr>
+          <td class="fw-semibold">{{ d.name }}</td>
+          <td>{{ d.island.name if d.island else '—' }}</td>
+          <td>{{ d.phone or '—' }}</td>
+          <td>{% if d.pin %}<i class="bi bi-check-circle text-success"></i>{% else %}<span class="text-muted">No PIN</span>{% endif %}</td>
+          <td>{% if d.active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}</td>
+          <td><a href="{{ url_for('resources.edit_driver', id=d.id) }}" class="text-muted small">Edit</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No drivers added yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

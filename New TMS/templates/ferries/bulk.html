@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Bulk Add Sailings — Sinclair Haulage TMS{% endblock %}
+{% block content %}
+<div class="page-header"><h2>Bulk Add Sailings</h2></div>
+<p class="text-muted">Generate multiple sailings for a week from a repeating pattern.</p>
+<div class="card" style="max-width:600px;">
+  <div class="card-body">
+    <form method="post">
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Route <span class="text-danger">*</span></label>
+        <select name="route_id" class="form-select" required>
+          <option value="">— Select route —</option>
+          {% for r in routes %}
+            <option value="{{ r.id }}">{{ r.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Vessel</label>
+        <select name="vessel" class="form-select">
+          {% for v in vessels %}
+            <option value="{{ v }}">{{ v }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Week starting (Monday)</label>
+        <input type="date" name="week_of" class="form-control" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Days of week</label>
+        <div class="d-flex gap-3 flex-wrap">
+          {% for i, day in [(0,'Mon'),(1,'Tue'),(2,'Wed'),(3,'Thu'),(4,'Fri'),(5,'Sat'),(6,'Sun')] %}
+          <div class="form-check">
+            <input type="checkbox" name="days" value="{{ i }}" class="form-check-input" id="day{{ i }}">
+            <label class="form-check-label" for="day{{ i }}">{{ day }}</label>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-6">
+          <label class="form-label fw-semibold">Departure Time</label>
+          <input type="time" name="departure_time" class="form-control" required>
+        </div>
+        <div class="col-6">
+          <label class="form-label fw-semibold">Arrival Time</label>
+          <input type="time" name="arrival_time" class="form-control">
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Capacity (trailer units)</label>
+        <input type="number" name="capacity_units" class="form-control" value="10" min="1">
+      </div>
+      <button type="submit" class="btn btn-primary">Generate Sailings</button>
+      <a href="{{ url_for('ferries.index') }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

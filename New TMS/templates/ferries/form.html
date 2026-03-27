@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if sailing else 'New' }} Sailing — Sinclair Haulage TMS{% endblock %}
+{% block content %}
+<div class="page-header"><h2>{{ 'Edit Sailing' if sailing else 'Add Sailing' }}</h2></div>
+<div class="card" style="max-width:560px;">
+  <div class="card-body">
+    <form method="post">
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Route <span class="text-danger">*</span></label>
+        <select name="route_id" class="form-select" required>
+          <option value="">— Select route —</option>
+          {% for r in routes %}
+            <option value="{{ r.id }}" {% if sailing and sailing.route_id == r.id %}selected{% endif %}>
+              {{ r.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Vessel <span class="text-danger">*</span></label>
+        <select name="vessel" class="form-select" required>
+          {% for v in vessels %}
+            <option value="{{ v }}" {% if sailing and sailing.vessel == v %}selected{% endif %}>{{ v }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-6">
+          <label class="form-label fw-semibold">Departure Date <span class="text-danger">*</span></label>
+          <input type="date" name="departure_date" class="form-control" required
+                 value="{{ sailing.departure_dt.strftime('%Y-%m-%d') if sailing else '' }}">
+        </div>
+        <div class="col-6">
+          <label class="form-label fw-semibold">Departure Time <span class="text-danger">*</span></label>
+          <input type="time" name="departure_time" class="form-control" required
+                 value="{{ sailing.departure_dt.strftime('%H:%M') if sailing else '' }}">
+        </div>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-6">
+          <label class="form-label fw-semibold">Arrival Date</label>
+          <input type="date" name="arrival_date" class="form-control"
+                 value="{{ sailing.arrival_dt.strftime('%Y-%m-%d') if sailing and sailing.arrival_dt else '' }}">
+        </div>
+        <div class="col-6">
+          <label class="form-label fw-semibold">Arrival Time</label>
+          <input type="time" name="arrival_time" class="form-control"
+                 value="{{ sailing.arrival_dt.strftime('%H:%M') if sailing and sailing.arrival_dt else '' }}">
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Ro-Ro Capacity (trailer units)</label>
+        <input type="number" name="capacity_units" class="form-control" min="1"
+               value="{{ sailing.capacity_units if sailing else 10 }}">
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Notes</label>
+        <input type="text" name="notes" class="form-control"
+               value="{{ sailing.notes or '' }}" placeholder="e.g. Cancelled, via Stronsay…">
+      </div>
+      <button type="submit" class="btn btn-primary">{{ 'Save' if sailing else 'Add Sailing' }}</button>
+      <a href="{{ url_for('ferries.index') }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}
